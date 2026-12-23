@@ -49,3 +49,25 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nextjs-${{ hashFiles('website/package-lock.json') }}-
       - run: npm run build
+
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Check the committed bundle
+        run: |
+          if ! cmp dist/assets/*.js ../website/public/game/game.js; then
+            echo "::error::website/public/game/game.js does not match the build of game/. Run: cd game && npm ci && npm run build && cp dist/assets/*.js ../website/public/game/game.js"
+            exit 1
+          fi

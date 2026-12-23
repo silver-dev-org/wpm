@@ -65,3 +65,9 @@ jobs:
           cache-dependency-path: game/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Check the committed bundle
+        run: |
+          if ! cmp dist/assets/*.js ../website/public/game/game.js; then
+            echo "::error::website/public/game/game.js does not match the build of game/. Run: cd game && npm ci && npm run build && cp dist/assets/*.js ../website/public/game/game.js"
+            exit 1
+          fi
